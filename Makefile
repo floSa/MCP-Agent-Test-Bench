@@ -25,7 +25,7 @@ demo:          ## une question posée au vrai agent, trace pas-à-pas
 
 urls:          ## rappel des interfaces
 	@echo "Streamlit : http://localhost:8501"
-	@echo "MCPJam    : http://localhost:6274  (serveur MCP : http://mcp-maths:8000/mcp/)"
+	@echo "MCPJam    : http://localhost:6274  (serveur MCP : http://mcp-maths:8000/mcp)"
 	@echo "API agent : http://localhost:8090  (docs : /docs, outils : /outils)"
 
 # Les versions voulues sont dans */requirements.in ; les */requirements.txt, figés, en sont tirés.

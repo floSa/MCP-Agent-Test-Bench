@@ -4,7 +4,7 @@ Il sert à montrer qu'un agent peut utiliser PLUSIEURS serveurs MCP à la fois :
 les outils de `maths.py` et ceux de ce fichier arrivent mélangés dans la même
 liste, et le LLM choisit celui qui convient.
 
-Lancement : python texte.py  (transport HTTP, endpoint /mcp/)
+Lancement : python texte.py  (transport HTTP, endpoint /mcp)
 """
 
 import os
@@ -35,4 +35,7 @@ async def sante(request: Request) -> JSONResponse:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="http", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
+    # allowed_hosts : le nom du service Docker, en plus de la machine locale. Une page web
+    # ouverte dans le navigateur (en-tête Origin étranger) est refusée.
+    mcp.run(transport="http", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")),
+            host_origin_protection=True, allowed_hosts=["mcp-texte"])

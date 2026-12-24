@@ -16,11 +16,10 @@ La stack étant démarrée (`make up`) : <http://localhost:6274>
 | Champ | Valeur |
 |---|---|
 | Transport | HTTP (« Streamable HTTP » selon les versions) |
-| URL | `http://mcp-maths:8000/mcp/` (ou `http://mcp-texte:8000/mcp/`) |
+| URL | `http://mcp-maths:8000/mcp` (ou `http://mcp-texte:8000/mcp`) |
 
 Le nom d'hôte est celui du **service Docker**, pas `localhost` : la connexion
 part du conteneur MCPJam, qui partage le réseau Docker avec les serveurs MCP.
-Le slash final de `/mcp/` est nécessaire.
 
 ## Essayer les outils
 
@@ -40,6 +39,6 @@ remplit les arguments.
 ## Dépannage
 
 - **La page ne s'ouvre pas** : `docker compose ps`, puis vérifier le port 6274.
-- **« Connection failed »** : vérifier l'URL (slash final) et que le serveur est
+- **« Connection failed »** : vérifier l'URL et que le serveur est
   *healthy*. Test depuis l'hôte : `curl http://localhost:8101/sante`.
 - **Aucun outil listé** : le serveur a peut-être redémarré, reconnecter-le.

@@ -86,7 +86,7 @@ services:
     restart: unless-stopped
 
   # --- 5. MCPJam : inspecteur MCP (tester les outils à la main) ------------
-  # Ouvrir http://localhost:6274 puis connecter http://mcp-maths:8000/mcp/
+  # Ouvrir http://localhost:6274 puis connecter http://mcp-maths:8000/mcp
   mcpjam:
     image: mcpjam/mcp-inspector:3.18.0@sha256:837f999d6064c8d536e3b4d4f28f465e1c4636e64035a5445f536ee1d7cb2c20
     ports:

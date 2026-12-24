@@ -6,8 +6,8 @@ Dans un seul fichier : [`agent/mcp_servers.json`](../agent/mcp_servers.json).
 
 ```json
 {
-  "maths": { "transport": "streamable_http", "url": "http://mcp-maths:8000/mcp/" },
-  "texte": { "transport": "streamable_http", "url": "http://mcp-texte:8000/mcp/" }
+  "maths": { "transport": "streamable_http", "url": "http://mcp-maths:8000/mcp" },
+  "texte": { "transport": "streamable_http", "url": "http://mcp-texte:8000/mcp" }
 }
 ```
 
@@ -31,7 +31,7 @@ flowchart LR
 Ajouter une entrée au fichier JSON, puis reconstruire l'agent :
 
 ```json
-"mon-serveur": { "transport": "streamable_http", "url": "http://mon-serveur:8000/mcp/" }
+"mon-serveur": { "transport": "streamable_http", "url": "http://mon-serveur:8000/mcp" }
 ```
 
 ```bash
@@ -74,7 +74,8 @@ Trois points comptent :
 Pour l'ajouter à la stack :
 
 1. Poser le fichier dans `mcp_servers/` et le copier dans le
-   [`Dockerfile`](../mcp_servers/Dockerfile).
+   [`Dockerfile`](../mcp_servers/Dockerfile). Partir de `texte.py` et mettre le nom du
+   service Docker dans `allowed_hosts`, sinon l'agent reçoit une erreur 421.
 2. Ajouter un service dans [`docker-compose.yml`](../docker-compose.yml), calqué
    sur `mcp-texte` (commande `python meteo.py`).
 3. Ajouter l'entrée dans `agent/mcp_servers.json`.

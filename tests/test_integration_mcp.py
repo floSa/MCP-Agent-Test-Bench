@@ -51,7 +51,7 @@ def serveurs_mcp():
             else:
                 pytest.fail(f"serveur MCP injoignable sur le port {port}")
         yield {nom: {"transport": "streamable_http",
-                     "url": f"http://127.0.0.1:{port}/mcp/"}
+                     "url": f"http://127.0.0.1:{port}/mcp"}
                for nom, port in ports.items()}
     finally:
         for p in processus:
@@ -81,3 +81,14 @@ def test_fichier_de_config_par_defaut_valide():
     serveurs = config.charger_serveurs_mcp()
     assert serveurs and all("url" in s and "transport" in s
                             for s in serveurs.values())
+
+
+def test_page_web_etrangere_refusee(serveurs_mcp):
+    """Une page web ouverte dans le navigateur ne peut pas appeler les outils."""
+    url = serveurs_mcp["maths"]["url"]
+    demande = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    entetes = {"Accept": "application/json, text/event-stream"}
+    assert httpx.post(url, json=demande, headers={
+        **entetes, "Origin": "http://pirate.example"}).status_code == 403
+    assert httpx.post(url, json=demande, headers={
+        **entetes, "Host": "pirate.example"}).status_code == 421

@@ -5,7 +5,7 @@ Un serveur MCP, avec FastMCP, se résume à des fonctions Python décorées par
 sont transformés automatiquement en description d'outil lisible par le LLM :
 la docstring joue donc le rôle d'un mini-prompt.
 
-Lancement : python maths.py  (transport HTTP, endpoint /mcp/)
+Lancement : python maths.py  (transport HTTP, endpoint /mcp)
 """
 
 import os
@@ -36,4 +36,7 @@ async def sante(request: Request) -> JSONResponse:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="http", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
+    # allowed_hosts : le nom du service Docker, en plus de la machine locale. Une page web
+    # ouverte dans le navigateur (en-tête Origin étranger) est refusée.
+    mcp.run(transport="http", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")),
+            host_origin_protection=True, allowed_hosts=["mcp-maths"])
