@@ -7,14 +7,18 @@ messages ». Ici chaque message devient un petit dict avec une clé « type » :
   {"type": "appel_outil",    "nom", "arguments"}         le modèle demande un outil
   {"type": "resultat_outil", "nom", "contenu", "erreur"} ce que le serveur MCP a renvoyé
   {"type": "reponse",        "contenu": ...}             réponse finale du modèle
-  {"type": "erreur",         "detail": ...}              limite d'étapes atteinte
+  {"type": "erreur",         "detail": ...}              limite d'étapes, LLM ou serveur MCP en panne
   {"type": "fin",            "reponse", "etapes"}        dernier événement, toujours émis
 
 L'API (SSE), la CLI et l'interface Streamlit consomment tous ce même format.
 """
 
+import logging
+
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
+
+journal = logging.getLogger(__name__)
 
 
 def texte_du_contenu(contenu) -> str:
@@ -68,4 +72,7 @@ async def iter_evenements(graphe, question: str, limite_etapes: int = 25):
     except GraphRecursionError:
         yield {"type": "erreur",
                "detail": f"limite de {limite_etapes} étapes atteinte sans réponse"}
+    except Exception as erreur:  # LLM arrêté, clé refusée, contexte dépassé...
+        journal.exception("échec pendant l'exécution du graphe")
+        yield {"type": "erreur", "detail": f"{type(erreur).__name__} : {erreur}"}
     yield {"type": "fin", "reponse": reponse, "etapes": etapes}

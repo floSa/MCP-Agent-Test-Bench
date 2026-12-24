@@ -8,15 +8,12 @@ import asyncio
 import json
 import sys
 
-from agent import config
-from agent.evenements import iter_evenements
-from agent.fabrique import creer_graphe
+from agent.fabrique import repondre
 
 
 async def main(question: str) -> None:
     print(f"Question : {question}\n")
-    graphe = await creer_graphe()
-    async for e in iter_evenements(graphe, question, config.LIMITE_ETAPES):
+    async for e in repondre(question):
         if e["type"] == "pensee":
             print(f"  [pensee]  {e['contenu'][:300]}")
         elif e["type"] == "appel_outil":
@@ -26,6 +23,8 @@ async def main(question: str) -> None:
             print(f"            -> {e['contenu']}")
         elif e["type"] == "reponse":
             print(f"\nRéponse : {e['contenu']}")
+        elif e["type"] == "erreur":
+            sys.exit(f"\nErreur : {e['detail']}")
 
 
 if __name__ == "__main__":

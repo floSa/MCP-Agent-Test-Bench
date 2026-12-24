@@ -9,6 +9,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_openai import ChatOpenAI
 
 from agent import config
+from agent.evenements import iter_evenements
 from agent.graphe import construire_graphe
 
 
@@ -26,10 +27,34 @@ def creer_modele() -> ChatOpenAI:
 
 async def charger_outils() -> list:
     """Se connecte à tous les serveurs MCP et renvoie leurs outils fusionnés."""
-    client = MultiServerMCPClient(config.charger_serveurs_mcp())
-    return await client.get_tools()
+    serveurs = config.charger_serveurs_mcp()
+    client = MultiServerMCPClient(serveurs)
+    outils = []
+    for nom, serveur in serveurs.items():
+        try:
+            outils += await client.get_tools(server_name=nom)
+        except Exception as erreur:
+            raise ConnectionError(f"serveur MCP « {nom} » injoignable "
+                                  f"({serveur.get('url', 'stdio')})") from erreur
+    return outils
 
 
 async def creer_graphe():
     """Graphe prêt à l'emploi : vrai LLM + outils MCP découverts."""
     return construire_graphe(creer_modele(), await charger_outils())
+
+
+async def repondre(question: str):
+    """Événements d'une question, de la découverte des outils à « fin ».
+
+    Une panne (serveur MCP, LLM) devient un événement « erreur », jamais une
+    exception : l'API, la CLI et l'interface l'affichent toutes de la même façon.
+    """
+    try:
+        graphe = await creer_graphe()
+    except ConnectionError as erreur:
+        yield {"type": "erreur", "detail": str(erreur)}
+        yield {"type": "fin", "reponse": "", "etapes": 0}
+        return
+    async for evenement in iter_evenements(graphe, question, config.LIMITE_ETAPES):
+        yield evenement
