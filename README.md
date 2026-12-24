@@ -1,7 +1,5 @@
 # MCP Agent Test Bench : le squelette agent LangGraph + MCP
 
-> Ancien nom du dépôt : `MCP-Maison` (le dossier local portait le même nom). Les anciennes adresses GitHub redirigent vers celle-ci.
-
 Un squelette **pédagogique et réutilisable** pour brancher un ou plusieurs
 serveurs **MCP** (Model Context Protocol) sur un **agent LangGraph**, avec un
 LLM servi à part (service central LLM-Service).
@@ -17,34 +15,34 @@ du LLM.
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-1.2-1C3C3C)
-![FastMCP](https://img.shields.io/badge/FastMCP-2.14-000000)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.60-FF4B4B?logo=streamlit&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1.3-1C3C3C)
+![FastMCP](https://img.shields.io/badge/FastMCP-3.4-000000)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.69-FF4B4B?logo=streamlit&logoColor=white)
 
 ## Les deux branches
 
 | Branche | Contenu |
 |---|---|
-| **`main`** (ici) | Le squelette générique et son tutoriel : agent LangGraph, deux serveurs MCP d'exemple, LLM externe. |
+| **`main`** | Le squelette générique et son tutoriel : agent LangGraph, deux serveurs MCP d'exemple, LLM externe. |
 | [`exemple/calculatrice`](https://github.com/floSa/MCP-Agent-Test-Bench/tree/exemple/calculatrice) | Un cas concret : un petit LLM qui calcule uniquement via des outils MCP. |
 
 ## Démarrage rapide
 
-Prérequis : Docker, et le service LLM central **LLM-Service** démarré (réseau
-Docker `llm-net`, API OpenAI sur `http://llm-central:8080/v1`, modèle `chat`).
+Prérequis : Docker, et le service LLM central **LLM-Service** démarré
+(`LLM-Service/service/scripts/demarrer.sh` : il ne démarre jamais seul).
 Voir [brancher un LLM](docs/03-brancher-un-llm.md).
 
 ```bash
 cp .env.example .env     # puis clé propre (jamais la clé maîtresse) écrite dans .env par :
-~/mes_projets/Projet-IA/LLM-Service/scripts/cle.sh creer mcp-agent-test-bench \
+~/mes_projets/Projet-IA/LLM-Service/service/scripts/cle.sh creer mcp-agent-test-bench \
   --dans "$PWD/.env" --noms LLM_BASE_URL,LLM_API_KEY
 make up                  # branche l'agent sur le service LLM central
 make demo                # une question, avec la trace des appels MCP
 ```
 
-Attention : le compose publie ses ports (8101, 8102, 8090, 8501, 6274) sur toutes les
-interfaces ; les lier à `127.0.0.1` avant `make up` (point ouvert, voir [brancher un LLM](docs/03-brancher-un-llm.md)).
+Les ports ne sont ouverts que sur la machine (`127.0.0.1`) : ni l'agent ni MCPJam n'ont de
+mot de passe.
 
 | Interface | Adresse |
 |---|---|
@@ -64,7 +62,7 @@ flowchart LR
         ui["ui - Streamlit<br/>:8501"]
         mcpjam["mcpjam<br/>:6274<br/>inspecteur MCP"]
 
-        subgraph agent["agent - FastAPI + LangGraph - "]
+        subgraph agent["agent - FastAPI + LangGraph"]
             llm["nœud llm"]
             outils["nœud outils"]
             llm -->|"appel d'outil"| outils
@@ -110,7 +108,8 @@ Trois idées à retenir :
 4. [Brancher un ou plusieurs serveurs MCP](docs/04-brancher-un-mcp.md)
 5. [Aller plus loin (`create_agent`, Deep Agents, bonnes pratiques)](docs/05-aller-plus-loin.md)
 
-Et aussi : [MCPJam, l'inspecteur de serveurs MCP](docs/mcpjam.md).
+Et aussi : [les choix d'architecture](docs/choix-architecture.md) (pourquoi MCP, LangGraph, HTTP) et
+[MCPJam, l'inspecteur de serveurs MCP](docs/mcpjam.md).
 
 ## Structure du dépôt
 
@@ -134,8 +133,17 @@ docker-compose.llm-central.yml   override : rattache l'agent au réseau llm-net 
 ```bash
 make test        # unitaires + intégration, faux LLM, quelques secondes
 make test-e2e    # bout en bout avec le vrai LLM (stack démarrée)
+make verrou      # refige les dépendances et cherche les failles connues
 ```
 
 Les tests rapides remplacent le LLM par un modèle scripté
 ([`tests/faux_llm.py`](tests/faux_llm.py)) : ils vérifient le graphe et le
-câblage MCP de façon déterministe, sans GPU.
+câblage MCP de façon déterministe, sans GPU. Ils couvrent aussi les
+pannes : outil en erreur, serveur MCP arrêté, LLM arrêté.
+
+## Limites connues
+
+- **Pas de mémoire** : chaque question repart de zéro, l'interface ne renvoie pas l'historique.
+- **Un serveur MCP arrêté bloque l'agent** : il répond par une erreur qui nomme le serveur,
+  plutôt que de répondre avec une partie de ses outils.
+- **Contexte de 16 384 jetons** côté LLM-Service : une question plus longue est refusée.

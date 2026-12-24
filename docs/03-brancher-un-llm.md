@@ -8,7 +8,7 @@ externe `llm-net`.
 
 ```mermaid
 flowchart LR
-    subgraph llmsvc["LLM-Service - un seul, toujours allumé"]
+    subgraph llmsvc["LLM-Service - un seul, lancé à la main"]
         central["llm-central (LiteLLM)<br/>API OpenAI :8080<br/>modèle « chat »"]
     end
     net{{"réseau Docker partagé llm-net"}}
@@ -35,21 +35,14 @@ Le `.env` n'est pas suivi par git ; seul [`.env.example`](../.env.example) l'est
 
 ## Démarrage
 
-1. Démarrer LLM-Service (crée le réseau `llm-net`).
+1. Démarrer LLM-Service (`service/scripts/demarrer.sh`), qui crée le réseau `llm-net`.
 2. `cp .env.example .env` puis écrire la clé propre de l'application et
    l'adresse conteneur dans `.env` :
-   `~/mes_projets/Projet-IA/LLM-Service/scripts/cle.sh creer mcp-agent-test-bench --dans <dépôt>/.env --noms LLM_BASE_URL,LLM_API_KEY`
-   (procédure : `LLM-Service/docs/brancher-une-application.md`). Révocation :
+   `~/mes_projets/Projet-IA/LLM-Service/service/scripts/cle.sh creer mcp-agent-test-bench --dans <dépôt>/.env --noms LLM_BASE_URL,LLM_API_KEY`
+   (procédure : `LLM-Service/documentation/brancher-une-application.md`). Révocation :
    `scripts/cle.sh revoquer mcp-agent-test-bench` ; consommation :
-   `scripts/cle.sh consommation` (depuis le dépôt LLM-Service).
-3. Lier les ports publiés à `127.0.0.1` (voir ci-dessous), puis `make up`.
-
-### Ports publiés sur toutes les interfaces (point ouvert)
-
-[`docker-compose.yml`](../docker-compose.yml) publie 8101, 8102, 8090, 8501
-et 6274 sans adresse, donc sur toutes les interfaces de la machine. Avant de
-lancer la pile, les lier à `127.0.0.1` (par exemple `"127.0.0.1:8501:8501"`).
-Le compose n'est pas encore modifié : point laissé à décider.
+   `scripts/cle.sh consommation` (depuis `LLM-Service/service`).
+3. `make up`.
 
 `make up` ajoute au compose de base
 [`docker-compose.llm-central.yml`](../docker-compose.llm-central.yml), qui
@@ -58,17 +51,31 @@ rattache l'agent au réseau `llm-net` (`external: true`).
 Le port 8080 de l'hôte étant occupé par LLM-Service, l'API de l'agent est
 publiée sur **8090** (`AGENT_PORT` pour le changer).
 
-## Essai réel avec la clé propre (14/11/2026)
+## Essai réel (24 décembre 2026)
 
-Conteneur ponctuel, sans port publié :
+`make demo` contre une copie de LLM-Service, modèle Qwen3.5-4B, avec une clé propre :
 
-```bash
-docker compose -f docker-compose.yml -f docker-compose.llm-central.yml \
-  run --rm --no-deps --build agent \
-  python -c "from agent.fabrique import creer_modele; print(creer_modele().invoke('Dis bonjour en un mot.').content)"
+```text
+Question : Combien font 12 plus 30, puis mets le mot résultat en majuscules ?
+
+  [MCP]     additionner({"a": 12, "b": 30})
+            -> 42.0
+  [MCP]     mettre_en_majuscules({"texte": "résultat"})
+            -> RÉSULTAT
+
+Réponse : Le résultat est 42. RÉSULTAT
 ```
 
-Réponse : « Bonjour » (21 jetons comptés sur la clé `mcp-agent-test-bench`).
+## Quand le LLM ne répond pas
+
+L'API répond `502`, et le flux émet un événement `erreur` puis `fin`. Le détail dit quoi faire :
+
+| Détail | Cause | Que faire |
+|---|---|---|
+| `Connection error` | LLM-Service arrêté | `service/scripts/demarrer.sh` |
+| `401` | clé absente, fausse ou révoquée | recréer la clé avec `cle.sh` |
+| `ContextWindowExceededError` | question de plus de 16 384 jetons | raccourcir |
+| `serveur MCP « … » injoignable` | un serveur de `mcp_servers.json` est arrêté | `docker compose ps` |
 
 ## Réflexion désactivée
 
