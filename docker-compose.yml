@@ -22,10 +22,9 @@ services:
   # --- 1. Premier serveur MCP d'exemple : outils de calcul -----------------
   mcp-maths:
     build: ./mcp_servers
-    container_name: mcp-maths
     command: ["python", "maths.py"]
     ports:
-      - "8101:8000"
+      - "127.0.0.1:8101:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/sante', timeout=2)"]
       interval: 5s
@@ -36,10 +35,9 @@ services:
   # --- 2. Second serveur MCP d'exemple : outils sur le texte ---------------
   mcp-texte:
     build: ./mcp_servers
-    container_name: mcp-texte
     command: ["python", "texte.py"]
     ports:
-      - "8102:8000"
+      - "127.0.0.1:8102:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/sante', timeout=2)"]
       interval: 5s
@@ -50,9 +48,8 @@ services:
   # --- 3. L'agent : graphe LangGraph + LLM + outils MCP --------------------
   agent:
     build: ./agent
-    container_name: agent
     ports:
-      - "${AGENT_PORT:-8090}:8080"
+      - "127.0.0.1:${AGENT_PORT:-8090}:8080"
     environment:
       # Valeurs par défaut : voir agent/config.py et .env.example.
       LLM_BASE_URL: ${LLM_BASE_URL:-http://llm-central:8080/v1}
@@ -74,9 +71,8 @@ services:
   # --- 4. L'interface Streamlit : appels MCP visibles en direct ------------
   ui:
     build: ./ui
-    container_name: agent-ui
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     environment:
       AGENT_URL: http://agent:8080
     depends_on:
@@ -92,10 +88,9 @@ services:
   # --- 5. MCPJam : inspecteur MCP (tester les outils à la main) ------------
   # Ouvrir http://localhost:6274 puis connecter http://mcp-maths:8000/mcp/
   mcpjam:
-    image: mcpjam/mcp-inspector:latest
-    container_name: mcpjam
+    image: mcpjam/mcp-inspector:3.18.0@sha256:837f999d6064c8d536e3b4d4f28f465e1c4636e64035a5445f536ee1d7cb2c20
     ports:
-      - "6274:6274"
+      - "127.0.0.1:6274:6274"
     environment:
       HOST: 0.0.0.0
     depends_on:
