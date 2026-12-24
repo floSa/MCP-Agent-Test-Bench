@@ -1,0 +1,5 @@
+-r ../agent/requirements.in
+-r ../mcp_servers/requirements.in
+httpx>=0.28
+pytest>=8.4
+pytest-asyncio>=1.4
