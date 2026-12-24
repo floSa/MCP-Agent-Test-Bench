@@ -9,5 +9,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # lequel lancer (python maths.py ou python texte.py).
 COPY maths.py texte.py ./
 
+RUN useradd --create-home app
+USER app
+
 EXPOSE 8000
 CMD ["python", "maths.py"]

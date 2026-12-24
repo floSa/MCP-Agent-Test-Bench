@@ -8,6 +8,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY .streamlit ./.streamlit
 COPY app.py .
 
+RUN useradd --create-home app
+USER app
+
 EXPOSE 8501
 CMD ["streamlit", "run", "app.py", "--server.port", "8501", \
      "--server.address", "0.0.0.0", "--server.headless", "true"]
