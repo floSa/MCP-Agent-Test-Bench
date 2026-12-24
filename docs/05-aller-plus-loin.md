@@ -75,8 +75,8 @@ synthèse ».
   envoie.
 - **Limiter la boucle.** `LIMITE_ETAPES` (25 par défaut) coupe un modèle qui
   tournerait en rond ; l'agent émet alors un événement `erreur`.
-- **Peu d'outils par agent.** Au-delà d'une dizaine, la qualité des choix chute,
-  surtout sur de petits modèles.
+- **Peu d'outils par agent.** Chaque description d'outil prend de la place dans le
+  contexte et ajoute une occasion de se tromper (non mesuré ici).
 - **Tester sans LLM.** Le dossier [`tests/`](../tests) rejoue un modèle scripté
   (`FauxLLM`) : le graphe et le câblage MCP se vérifient en quelques secondes,
   de façon déterministe.
