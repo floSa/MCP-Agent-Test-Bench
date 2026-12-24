@@ -51,14 +51,6 @@ def flux_sse(question: str):
 # Rendu d'un evenement de la trace ReAct
 # ---------------------------------------------------------------------------
 
-def _afficher_resultat_outil(colonne, resultat):
-    colonne.caption("Resultat")
-    if isinstance(resultat, (dict, list)):
-        colonne.json(resultat)
-    else:
-        colonne.code(json.dumps(resultat, ensure_ascii=False), language="json")
-
-
 def afficher_evenement(evenement: dict) -> None:
     """Met en scene un evenement selon son type."""
     type_evenement = evenement["type"]

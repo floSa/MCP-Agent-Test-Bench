@@ -1,1 +1,1 @@
-"""Agent calculatrice ReAct : LLM central (LLM-Service) + outils MCP + arbitre anti-triche."""
+"""Agent LangGraph qui utilise les outils de serveurs MCP."""
