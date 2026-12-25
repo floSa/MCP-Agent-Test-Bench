@@ -1,0 +1,61 @@
+# Tout est interdit, puis chaque liaison utile est rouverte une par une.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: tout-interdire, namespace: essai-k8s}
+spec:
+  podSelector: {}                          # tous les programmes de l'espace
+  policyTypes: [Ingress, Egress]           # en entrée comme en sortie
+---
+# Interface et agent ont besoin de traduire les noms (DNS). Les serveurs MCP, non.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: noms, namespace: essai-k8s}
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [ui, agent]}]
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+          podSelector: {matchLabels: {k8s-app: kube-dns}}
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+---
+# Interface : ouverte à l'utilisateur, ne parle qu'à l'agent.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: interface, namespace: essai-k8s}
+spec:
+  podSelector: {matchLabels: {app: ui}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{port: 8501}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: agent}}}]
+      ports: [{port: 8080}]
+---
+# Agent : reçoit de l'interface, parle aux serveurs MCP et au relais du modèle, à rien d'autre.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: agent, namespace: essai-k8s}
+spec:
+  podSelector: {matchLabels: {app: agent}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: ui}}}]
+      ports: [{port: 8080}]
+  egress:
+    - to: [{podSelector: {matchLabels: {role: serveur-mcp}}}]
+      ports: [{port: 8000}]
+    - to: [{ipBlock: {cidr: "${adresse_llm}/32"}}]
+      ports: [{port: 8080}]
+---
+# Serveurs MCP : reçoivent de l'agent, n'ouvrent aucune liaison.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: serveurs-mcp, namespace: essai-k8s}
+spec:
+  podSelector: {matchLabels: {role: serveur-mcp}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: agent}}}]
+      ports: [{port: 8000}]

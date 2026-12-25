@@ -1,0 +1,73 @@
+# L'agent LangGraph : le seul programme qui parle au modèle et aux serveurs MCP.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+  namespace: essai-k8s
+spec:
+  replicas: ${copies}
+  selector:
+    matchLabels: {app: agent}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: agent}
+      annotations:
+        revision-cle: "${revision_cle}"    # une clé changée relance les copies, qui la lisent au démarrage
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 120   # une réponse du modèle en cours a deux minutes pour finir
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: agent
+          image: ${image_agent}
+          imagePullPolicy: Never
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: LLM_BASE_URL, value: "http://llm-central:8080/v1"}
+            - {name: LLM_MODEL, value: chat}
+            - {name: LLM_EXTRA_BODY, value: '{"chat_template_kwargs": {"enable_thinking": false}}'}
+            - name: LLM_API_KEY
+              valueFrom: {secretKeyRef: {name: cle-modele, key: LLM_API_KEY}}
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {memory: 320Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          # /sante ne teste que l'agent lui-même. Tester aussi le modèle retirerait toutes les copies
+          # dès que le modèle s'arrête, au lieu de laisser l'agent dire ce qui ne va pas.
+          startupProbe:
+            httpGet: &sante {path: /sante, port: 8080}
+            periodSeconds: 1
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: *sante
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: *sante
+            periodSeconds: 10
+            timeoutSeconds: 3
+          lifecycle:
+            preStop: {sleep: {seconds: 5}}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 32Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent
+  namespace: essai-k8s
+spec:
+  type: NodePort                           # joint depuis la machine : 127.0.0.1:18601
+  selector: {app: agent}
+  ports: [{port: 8080, nodePort: 30601}]

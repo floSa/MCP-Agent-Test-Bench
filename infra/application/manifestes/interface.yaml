@@ -1,0 +1,65 @@
+# L'interface Streamlit. Une seule copie : elle garde la conversation dans sa mémoire.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ui
+  namespace: essai-k8s
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ui}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: ui}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: ui
+          image: ${image_ui}
+          imagePullPolicy: Never
+          ports: [{containerPort: 8501}]
+          env:
+            - {name: AGENT_URL, value: "http://agent:8080"}
+            - {name: HOME, value: /tmp}    # Streamlit écrit dans son dossier personnel, ici en lecture seule
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {memory: 384Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          startupProbe:
+            httpGet: &sante {path: /_stcore/health, port: 8501}
+            periodSeconds: 1
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: *sante
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: *sante
+            periodSeconds: 10
+            timeoutSeconds: 3
+          lifecycle:
+            preStop: {sleep: {seconds: 5}}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 32Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ui
+  namespace: essai-k8s
+spec:
+  type: NodePort                           # jointe depuis la machine : 127.0.0.1:18600
+  selector: {app: ui}
+  ports: [{port: 8501, nodePort: 30600}]

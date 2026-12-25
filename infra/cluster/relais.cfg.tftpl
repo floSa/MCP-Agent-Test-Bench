@@ -1,0 +1,14 @@
+# Relais TCP : ce qui arrive sur :8080 part vers ${cible}:8080. Le nom est relu à chaque changement d'adresse.
+global
+  maxconn 256
+resolvers docker
+  nameserver docker 127.0.0.11:53
+  hold valid 5s
+defaults
+  mode tcp
+  timeout connect 5s
+  timeout client 10m
+  timeout server 10m
+listen modele
+  bind :8080
+  server modele ${cible}:8080 resolvers docker init-addr none

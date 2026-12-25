@@ -9,3 +9,10 @@ debug_payload.json
 
 # Secrets locaux (clé du service LLM) : jamais suivis
 .env
+
+# Déploiement Kubernetes local : outils, kubeconfig, état OpenTofu (contient des clés)
+.outils/
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars

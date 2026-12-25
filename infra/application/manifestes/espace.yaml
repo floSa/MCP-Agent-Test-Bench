@@ -1,0 +1,8 @@
+# L'espace de noms : un tiroir qui contient toute l'application. Le supprimer supprime tout.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: essai-k8s
+  labels:
+    # Kubernetes refuse ici tout conteneur root, privilégié ou qui garde des droits inutiles.
+    pod-security.kubernetes.io/enforce: restricted

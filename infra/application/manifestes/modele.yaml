@@ -1,0 +1,23 @@
+# Le modèle vit hors du cluster. Ce nom, llm-central, mène au relais essai-k8s-relais-llm, qui mène à LLM-Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-central
+  namespace: essai-k8s
+spec:
+  ports: [{port: 8080}]                    # pas de « selector » : l'adresse est donnée juste en dessous
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: llm-central-1
+  namespace: essai-k8s
+  labels:
+    kubernetes.io/service-name: llm-central
+addressType: IPv4
+endpoints:
+  - addresses: ["${adresse_llm}"]
+ports:
+  - port: 8080
+    protocol: TCP
+    name: ""

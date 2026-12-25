@@ -1,0 +1,62 @@
+# Serveur MCP « texte » : plusieurs copies identiques derrière un seul nom, mcp-texte:8000.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-texte
+  namespace: essai-k8s
+spec:
+  replicas: ${copies}
+  selector:
+    matchLabels: {app: mcp-texte}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}  # une copie neuve prête avant d'en arrêter une ancienne
+  template:
+    metadata:
+      labels: {app: mcp-texte, role: serveur-mcp}
+    spec:
+      automountServiceAccountToken: false  # le programme n'a rien à demander à Kubernetes
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000                    # en chiffres : Kubernetes ne sait pas vérifier un nom (« app »)
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mcp
+          image: ${image_mcp}
+          imagePullPolicy: Never           # l'image est copiée dans le cluster par l'étage 1
+          command: ["python", "texte.py"]
+          ports: [{containerPort: 8000}]
+          resources:
+            requests: {cpu: 20m, memory: 96Mi}
+            limits: {memory: 160Mi}        # au-delà, le conteneur est tué puis relancé
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          startupProbe:                    # laisse le temps de démarrer
+            httpGet: &sante {path: /sante, port: 8000}
+            periodSeconds: 1
+            failureThreshold: 60
+          readinessProbe:                  # échec : plus de demandes envoyées à cette copie
+            httpGet: *sante
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:                   # échec répété : la copie est relancée
+            httpGet: *sante
+            periodSeconds: 10
+            timeoutSeconds: 3
+          lifecycle:
+            preStop: {sleep: {seconds: 5}} # laisse le temps d'être retiré de la liste avant de s'arrêter
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 32Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-texte
+  namespace: essai-k8s
+spec:
+  selector: {app: mcp-texte}
+  ports: [{port: 8000}]
