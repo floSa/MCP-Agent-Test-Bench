@@ -1,0 +1,11 @@
+== compose : La même application avec Docker Compose : mémoire, démarrage, coupure pendant une mise à jour.
+  OK    Compose démarre
+  démarrage, images déjà construites : 19 s
+  mémoire, Compose, 4 programmes : 288 Mo
+  mémoire, Kubernetes, les 4 mêmes programmes : 1006 Mo
+  mémoire, Kubernetes, 7 copies : 1253 Mo
+  Nouvelle version de l'agent avec Compose
+  60 demandes en 15 s, 11 ratées, plus long silence 3.0 s, 95 % en moins de 0.43 s
+    exemple d'échec : ConnectionResetError [Errno 104] Connection reset by peer
+    exemple d'échec : URLError <urlopen error [Errno 111] Connection refused>
+  demandes ratées pendant la mise à jour : 11

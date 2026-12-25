@@ -1,0 +1,17 @@
+== panne_mcp : Un serveur MCP s'arrête pendant une demande, entre la découverte des outils et leur appel.
+Une copie sur deux tuée brutalement
+  OK    la demande aboutit : 6.1 s
+Les deux copies tuées ensemble
+  demande en cours : échoue en 4.1 s : HTTP 502 {"reponse":"","etapes":[{"type":"appel_outil","nom":"additionner","arguments":{"a":12,"b":30}},{"type":"erreur","detail":"ConnectError : All connection attempts failed"}]}
+  service rétabli tout seul au plus tard 3 s après la panne
+Serveur retiré pour de bon (zéro copie)
+  demande en cours : HTTP 502 {"reponse":"","etapes":[{"type":"appel_outil","nom":"additionner","arguments":{"a":12,"b":30}},{"type":"erreur","detail":"ConnectError : All connection attempts failed"}]}
+  OK    la demande en cours échoue en le disant, sans rester bloquée : 15 s
+  OK    la demande suivante nomme le serveur absent : HTTP 502 {"reponse":"","etapes":[{"type":"erreur","detail":"serveur MCP « maths » injoignable (http://mcp-maths:8000/mcp)"}]}
+  OK    creer.sh remet le nombre de copies
+Une copie figée (elle accepte les connexions mais ne répond plus)
+  207 demandes en 52 s, 68 ratées, plus long silence 10.3 s, 95 % en moins de 0.37 s
+    exemple d'échec : HTTP 502 {"reponse":"","etapes":[{"type":"appel_outil","nom":"additionner","arguments":{"a":12,"b":30}},{"type":"erreur","detail":"ClosedResourceError : "}]}
+    exemple d'échec : HTTP 502 {"reponse":"","etapes":[{"type":"appel_outil","nom":"additionner","arguments":{"a":12,"b":30}},{"type":"erreur","detail":"ReadError : "}]}
+    exemple d'échec : HTTP 502 {"reponse":"","etapes":[{"type":"erreur","detail":"serveur MCP « maths » injoignable (http://mcp-maths:8000/mcp)"}]}
+  demande la plus lente : 32 s ; 68 ratée(s) : le cas que deux copies ne couvrent pas

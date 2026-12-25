@@ -1,0 +1,12 @@
+== privileges : Aucun privilège dans les conteneurs, et le cluster refuse ceux qui en demandent.
+  OK    agent : pas root, aucun droit spécial, aucun gain possible : utilisateur 1000, droits 0000000000000000
+  OK    agent : fichiers du programme en lecture seule
+  OK    agent : aucune clé d'accès au cluster dans le conteneur
+  OK    mcp-maths : pas root, aucun droit spécial, aucun gain possible : utilisateur 1000, droits 0000000000000000
+  OK    mcp-maths : fichiers du programme en lecture seule
+  OK    mcp-maths : aucune clé d'accès au cluster dans le conteneur
+  OK    ui : pas root, aucun droit spécial, aucun gain possible : utilisateur 1000, droits 0000000000000000
+  OK    ui : fichiers du programme en lecture seule
+  OK    ui : aucune clé d'accès au cluster dans le conteneur
+  OK    conteneur root refusé par le cluster : Error from server (Forbidden): error when creating "STDIN": pods "essai-root" is forbidden: violates PodSecuri
+  OK    conteneur privilegie refusé par le cluster : Error from server (Forbidden): error when creating "STDIN": pods "essai-privilegie" is forbidden: violates Pod

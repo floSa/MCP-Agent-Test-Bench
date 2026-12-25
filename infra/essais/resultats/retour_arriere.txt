@@ -1,0 +1,12 @@
+== retour_arriere : Une version qui ne démarre pas n'atteint jamais l'utilisateur ; retour à la précédente.
+  creer.sh s'arrête en erreur après 87 s
+  OK    la version cassée est signalée : Error: Error waiting for operation to complete
+  copies de l'agent : 2 anciennes en service, 1 neuve(s) jamais prête(s)
+  retour immédiat (kubectl rollout undo) : 0.6 s
+  retour par les fichiers (code d'avant, puis creer.sh) : 11 s
+  OK    creer.sh repasse au vert
+  418 demandes en 105 s, 0 ratées, plus long silence 0.4 s, 95 % en moins de 0.37 s
+  OK    aucune demande perdue pendant tout l'épisode : 0 ratées
+Retour arrière depuis une version qui démarre mais répond mal (la vraie urgence)
+  OK    la mauvaise version est en service : les sondes ne la voient pas : HTTP 404 {"detail":"Not Found"}
+  service rétabli par kubectl rollout undo en 8 s

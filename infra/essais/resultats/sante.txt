@@ -1,0 +1,6 @@
+== sante : Un agent figé (processus suspendu) est mis à l'écart, puis relancé, sans intervention.
+  mise à l'écart après 16 s, relancé et prêt après 33 s
+  161 demandes en 40 s, 38 ratées, plus long silence 2.0 s, 95 % en moins de 0.37 s
+    exemple d'échec : RemoteDisconnected Remote end closed connection without response
+  OK    relancé tout seul
+  à savoir : 38 demande(s) perdue(s), envoyées à la copie figée avant sa mise à l'écart

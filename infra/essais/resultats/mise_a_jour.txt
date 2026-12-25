@@ -1,0 +1,14 @@
+== mise_a_jour : Une nouvelle version de l'agent, puis des serveurs MCP, pendant que des demandes arrivent.
+Nouvelle version pour l'agent (image reconstruite, copiée, déployée par creer.sh)
+  118 demandes en 30 s, 0 ratées, plus long silence 0.4 s, 95 % en moins de 0.44 s
+  creer.sh : 17 s
+  OK    mise à jour pour l'agent sans perdre une demande : 0 ratées
+Nouvelle version pour les serveurs MCP (image reconstruite, copiée, déployée par creer.sh)
+  135 demandes en 34 s, 0 ratées, plus long silence 0.5 s, 95 % en moins de 0.49 s
+  creer.sh : 23 s
+  OK    mise à jour pour les serveurs MCP sans perdre une demande : 0 ratées
+Témoin : même mise à jour de l'agent sans les précautions (ni attente avant arrêt, ni copie neuve d'abord)
+  91 demandes en 54 s, 13 ratées, plus long silence 3.8 s, 95 % en moins de 0.43 s
+    exemple d'échec : ConnectionResetError [Errno 104] Connection reset by peer
+  OK    la mesure voit bien une coupure quand il y en a une : 13 ratées
+  OK    creer.sh remet les réglages d'origine

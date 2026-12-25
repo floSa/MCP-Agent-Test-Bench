@@ -1,0 +1,6 @@
+== memoire : Un programme qui dépasse sa limite est tué et relancé, sans gêner les autres.
+  limite : 160Mi
+  300 Mo demandés dans le conteneur : code de sortie 137 (137 = tué)
+  OK    tué pour dépassement : OOMKilled
+  OK    les autres copies n'ont pas bougé
+  OK    le service répond

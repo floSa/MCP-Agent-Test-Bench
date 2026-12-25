@@ -111,6 +111,11 @@ Trois idées à retenir :
 Et aussi : [les choix d'architecture](docs/choix-architecture.md) (pourquoi MCP, LangGraph, HTTP) et
 [MCPJam, l'inspecteur de serveurs MCP](docs/mcpjam.md).
 
+**La même application sur un petit Kubernetes local**, décrite par OpenTofu : `infra/creer.sh --faux`
+crée tout, `infra/detruire.sh` détruit tout. [La décision et les mesures](docs/kubernetes/decision.md)
+(en bref : Compose suffit ici), [le mode d'emploi](docs/kubernetes/mode-d-emploi.md),
+[les erreurs rencontrées](docs/kubernetes/erreurs.md).
+
 ## Structure du dépôt
 
 ```
@@ -124,6 +129,7 @@ agent/
 mcp_servers/         deux serveurs MCP d'exemple (FastMCP)
 ui/                  interface de chat Streamlit
 tests/               tests avec faux LLM, et bout en bout avec le vrai
+infra/               déploiement Kubernetes local (OpenTofu, manifestes, essais)
 docker-compose.yml               la stack, sans LLM
 docker-compose.llm-central.yml   override : rattache l'agent au réseau llm-net (externe)
 ```

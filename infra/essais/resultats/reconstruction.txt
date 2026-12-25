@@ -1,0 +1,12 @@
+== reconstruction : Tout détruire, vérifier qu'il ne reste rien et que rien d'autre n'a bougé, tout recréer.
+  destruction : 7 s
+  OK    detruire.sh réussit : Il ne reste rien.
+  conteneurs : 68 -> 64 (retirés 4, ajoutés 0)
+  volumes : 122 -> 118 (retirés 4, ajoutés 0)
+  réseaux : 24 -> 23 (retirés 1, ajoutés 0)
+  images : 139 -> 135 (retirés 4, ajoutés 0)
+  images retirées : essai-k8s-agent:eae5b82d8e5d 0a93da2de74e, essai-k8s-mcp:7f4a0875beaa 9825bcc1cbeb, essai-k8s-ui:031ec661dd40 a51e1317ca3e, haproxy:<none> 1d001c804442
+  OK    plus aucun port 1860x
+  OK    plus de clé d'accès ni d'état
+  reconstruction complète : 41 s (images Docker de base déjà en cache)
+  OK    le service répond aussitôt

@@ -1,0 +1,21 @@
+== reseau : Seules les liaisons prévues passent. Témoin : sans les règles, les mêmes liaisons interdites passent.
+  OK    ui -> agent:8080 : passe
+  OK    ui -> mcp-maths:8000 : bloqué
+  OK    ui -> relais du modèle:8080 : bloqué
+  OK    ui -> Internet:443 : bloqué
+  OK    ui -> API du cluster:443 : bloqué
+  OK    agent -> mcp-maths:8000 : passe
+  OK    agent -> mcp-texte:8000 : passe
+  OK    agent -> relais du modèle:8080 : passe
+  OK    agent -> ui:8501 : bloqué
+  OK    agent -> faux modèle en direct:8080 : bloqué
+  OK    agent -> Internet:443 : bloqué
+  OK    agent -> API du cluster:443 : bloqué
+  OK    mcp-maths -> mcp-texte:8000 : bloqué
+  OK    mcp-maths -> agent:8080 : bloqué
+  OK    mcp-maths -> relais du modèle:8080 : bloqué
+  OK    mcp-maths -> Internet:443 : bloqué
+  OK    mcp-maths -> API du cluster:443 : bloqué
+  Témoin : règles supprimées
+  OK    sans les règles, les liaisons interdites passent : 13 sur 13
+  OK    creer.sh remet les règles effacées à la main

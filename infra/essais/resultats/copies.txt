@@ -1,0 +1,14 @@
+== copies : Débit avec 1, 2 puis 4 copies, sous 32 demandes simultanées.
+1 copie(s) de l'agent et de chaque serveur MCP
+  508 demandes en 27 s, 0 ratées, plus long silence 0.7 s, 95 % en moins de 1.99 s
+  débit : 19.1 demandes par seconde
+  OK    1 copie(s) : aucune demande ratée : 0 ratées
+2 copie(s) de l'agent et de chaque serveur MCP
+  806 demandes en 27 s, 0 ratées, plus long silence 0.5 s, 95 % en moins de 1.53 s
+  débit : 30.3 demandes par seconde
+  OK    2 copie(s) : aucune demande ratée : 0 ratées
+4 copie(s) de l'agent et de chaque serveur MCP
+  1093 demandes en 26 s, 0 ratées, plus long silence 0.3 s, 95 % en moins de 1.28 s
+  débit : 41.3 demandes par seconde
+  OK    4 copie(s) : aucune demande ratée : 0 ratées
+  OK    quatre copies servent plus qu'une : x 2.2

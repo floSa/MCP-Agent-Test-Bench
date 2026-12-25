@@ -497,7 +497,7 @@ def compose():
 def reconstruction():
     """Tout détruire, vérifier qu'il ne reste rien et que rien d'autre n'a bougé, tout recréer."""
     def inventaire():
-        images = set(lancer("docker", "images", "--format", "{{.Repository}}:{{.Tag}}")[1].splitlines())
+        images = set(lancer("docker", "images", "-a", "--format", "{{.Repository}}:{{.Tag}} {{.ID}}")[1].splitlines())
         return {
             "conteneurs": set(lancer("docker", "ps", "-aq", "--no-trunc")[1].split()),
             "volumes": set(lancer("docker", "volume", "ls", "-q")[1].split()),
