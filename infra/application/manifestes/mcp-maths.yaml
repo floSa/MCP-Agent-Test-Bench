@@ -8,6 +8,7 @@ spec:
   replicas: ${copies}
   selector:
     matchLabels: {app: mcp-maths}
+  progressDeadlineSeconds: 75               # au-delà, la mise à jour est déclarée ratée
   strategy:
     rollingUpdate: {maxUnavailable: 0, maxSurge: 1}  # une copie neuve prête avant d'en arrêter une ancienne
   template:
@@ -26,6 +27,10 @@ spec:
           imagePullPolicy: Never           # l'image est copiée dans le cluster par l'étage 1
           command: ["python", "maths.py"]
           ports: [{containerPort: 8000}]
+          env:
+            # Sans mémoire de session : chaque requête peut arriver sur n'importe quelle copie.
+            # Sans cette ligne, dès deux copies, presque toutes les demandes échouent (« Session terminated »).
+            - {name: FASTMCP_STATELESS_HTTP, value: "true"}
           resources:
             requests: {cpu: 20m, memory: 96Mi}
             limits: {memory: 160Mi}        # au-delà, le conteneur est tué puis relancé

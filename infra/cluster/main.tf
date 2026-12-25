@@ -3,6 +3,7 @@
 
 locals {
   racine       = abspath("${path.module}/../..")
+  passerelle   = "10.77.77.1"
   adresse_k3s  = "10.77.77.2"
   adresse_llm  = "10.77.77.3"
   adresse_faux = "10.77.77.4"
@@ -25,7 +26,7 @@ resource "docker_network" "essai" {
   name = "essai-k8s-net"
   ipam_config {
     subnet  = "10.77.77.0/24"
-    gateway = "10.77.77.1"
+    gateway = local.passerelle
   }
 }
 

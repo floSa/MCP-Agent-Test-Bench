@@ -20,7 +20,7 @@ spec:
           podSelector: {matchLabels: {k8s-app: kube-dns}}
       ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
 ---
-# Interface : ouverte à l'utilisateur, ne parle qu'à l'agent.
+# Interface : reçoit de la machine (127.0.0.1:18600, vu d'ici comme ${adresse_machine}), ne parle qu'à l'agent.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: {name: interface, namespace: essai-k8s}
@@ -28,12 +28,13 @@ spec:
   podSelector: {matchLabels: {app: ui}}
   policyTypes: [Ingress, Egress]
   ingress:
-    - ports: [{port: 8501}]
+    - from: [{ipBlock: {cidr: "${adresse_machine}/32"}}]
+      ports: [{port: 8501}]
   egress:
     - to: [{podSelector: {matchLabels: {app: agent}}}]
       ports: [{port: 8080}]
 ---
-# Agent : reçoit de l'interface, parle aux serveurs MCP et au relais du modèle, à rien d'autre.
+# Agent : reçoit de l'interface et de la machine (127.0.0.1:18601), parle aux serveurs MCP et au relais du modèle, à rien d'autre.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: {name: agent, namespace: essai-k8s}
@@ -41,7 +42,7 @@ spec:
   podSelector: {matchLabels: {app: agent}}
   policyTypes: [Ingress, Egress]
   ingress:
-    - from: [{podSelector: {matchLabels: {app: ui}}}]
+    - from: [{podSelector: {matchLabels: {app: ui}}}, {ipBlock: {cidr: "${adresse_machine}/32"}}]
       ports: [{port: 8080}]
   egress:
     - to: [{podSelector: {matchLabels: {role: serveur-mcp}}}]

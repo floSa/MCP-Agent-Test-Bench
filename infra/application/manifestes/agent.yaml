@@ -8,6 +8,7 @@ spec:
   replicas: ${copies}
   selector:
     matchLabels: {app: agent}
+  progressDeadlineSeconds: 75               # au-delà, la mise à jour est déclarée ratée
   strategy:
     rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
   template:
