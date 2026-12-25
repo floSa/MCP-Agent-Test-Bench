@@ -10,12 +10,11 @@ spec:
     matchLabels: {app: agent}
   progressDeadlineSeconds: 75               # au-delà, la mise à jour est déclarée ratée
   strategy:
+    type: RollingUpdate
     rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
   template:
     metadata:
       labels: {app: agent}
-      annotations:
-        revision-cle: "${revision_cle}"    # une clé changée relance les copies, qui la lisent au démarrage
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -35,6 +34,9 @@ spec:
             - {name: LLM_EXTRA_BODY, value: '{"chat_template_kwargs": {"enable_thinking": false}}'}
             - name: LLM_API_KEY
               valueFrom: {secretKeyRef: {name: cle-modele, key: LLM_API_KEY}}
+            # Une clé changée relance les copies, qui ne la lisent qu'au démarrage. En variable plutôt qu'en
+            # annotation : sinon, après un « kubectl rollout restart », OpenTofu échoue à chaque passage.
+            - {name: REVISION_CLE, value: "${revision_cle}"}
           resources:
             requests: {cpu: 50m, memory: 192Mi}
             limits: {memory: 320Mi}
@@ -56,6 +58,7 @@ spec:
             httpGet: *sante
             periodSeconds: 10
             timeoutSeconds: 3
+            terminationGracePeriodSeconds: 5  # un programme figé n'écoute pas la demande d'arrêt : ne pas attendre
           lifecycle:
             preStop: {sleep: {seconds: 5}}
           volumeMounts: [{name: tmp, mountPath: /tmp}]

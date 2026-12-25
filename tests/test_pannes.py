@@ -1,7 +1,11 @@
 """Les pannes : un outil, un serveur MCP ou le LLM qui échoue ne coupe pas la réponse."""
 
 import json
+import os
+import socket
+import subprocess
 import sys
+import time
 
 import httpx
 import pytest
@@ -11,6 +15,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 from agent import app, config
 from agent.evenements import iter_evenements
 from agent.graphe import construire_graphe
+from conftest import RACINE
 from faux_llm import FauxLLM, appel_outil
 
 INJOIGNABLE = "http://127.0.0.1:9/"  # port 9 : personne n'écoute
@@ -68,3 +73,29 @@ async def test_llm_arrete_donne_une_erreur_puis_fin(api, serveurs, monkeypatch):
     evenements = [json.loads(l[6:]) for l in reponse.text.splitlines() if l.startswith("data: ")]
     assert [e["type"] for e in evenements] == ["erreur", "fin"]
     assert "Connection" in evenements[0]["detail"]
+
+
+async def test_serveur_mcp_arrete_pendant_la_demande():
+    """Arrêt entre la découverte des outils et leur appel : l'événement dit la cause, pas « ExceptionGroup »."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    serveur = subprocess.Popen([sys.executable, str(RACINE / "mcp_servers" / "maths.py")],
+                               env={**os.environ, "PORT": str(port)},
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(50):
+            try:
+                httpx.get(f"http://127.0.0.1:{port}/sante", timeout=1)
+                break
+            except httpx.HTTPError:
+                time.sleep(0.2)
+        outils = await MultiServerMCPClient({"maths": {
+            "transport": "streamable_http", "url": f"http://127.0.0.1:{port}/mcp"}}).get_tools()
+    finally:
+        serveur.kill()
+        serveur.wait()
+    graphe = construire_graphe(FauxLLM(reponses=[appel_outil("additionner", a=1, b=2)]), outils)
+    evenements = [e async for e in iter_evenements(graphe, "1 + 2 ?")]
+    assert [e["type"] for e in evenements] == ["appel_outil", "erreur", "fin"]
+    assert "ConnectError" in evenements[1]["detail"]

@@ -74,5 +74,7 @@ async def iter_evenements(graphe, question: str, limite_etapes: int = 25):
                "detail": f"limite de {limite_etapes} étapes atteinte sans réponse"}
     except Exception as erreur:  # LLM arrêté, clé refusée, contexte dépassé...
         journal.exception("échec pendant l'exécution du graphe")
+        while isinstance(erreur, BaseExceptionGroup):  # le client MCP emballe la vraie cause
+            erreur = erreur.exceptions[0]
         yield {"type": "erreur", "detail": f"{type(erreur).__name__} : {erreur}"}
     yield {"type": "fin", "reponse": reponse, "etapes": etapes}

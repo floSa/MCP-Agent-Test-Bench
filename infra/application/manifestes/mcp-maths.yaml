@@ -10,6 +10,7 @@ spec:
     matchLabels: {app: mcp-maths}
   progressDeadlineSeconds: 75               # au-delà, la mise à jour est déclarée ratée
   strategy:
+    type: RollingUpdate
     rollingUpdate: {maxUnavailable: 0, maxSurge: 1}  # une copie neuve prête avant d'en arrêter une ancienne
   template:
     metadata:
@@ -50,6 +51,7 @@ spec:
             httpGet: *sante
             periodSeconds: 10
             timeoutSeconds: 3
+            terminationGracePeriodSeconds: 5  # un programme figé n'écoute pas la demande d'arrêt : ne pas attendre
           lifecycle:
             preStop: {sleep: {seconds: 5}} # laisse le temps d'être retiré de la liste avant de s'arrêter
           volumeMounts: [{name: tmp, mountPath: /tmp}]

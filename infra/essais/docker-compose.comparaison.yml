@@ -1,0 +1,18 @@
+# La même application avec Docker Compose, pour la comparer à Kubernetes (essai « compose » de essais.py) :
+# faux modèle, ports d'essai, sans MCPJam. S'ajoute au docker-compose.yml du projet.
+services:
+  mcp-maths:
+    ports: !override []
+  mcp-texte:
+    ports: !override []
+  agent:
+    ports: !override ["127.0.0.1:18611:8080"]
+    environment:
+      LLM_BASE_URL: http://faux:8080/v1
+      LLM_API_KEY: faux
+  ui:
+    ports: !override ["127.0.0.1:18610:8501"]
+  faux:
+    image: python:3.12-slim
+    command: ["python", "/faux_modele.py"]
+    volumes: ["./infra/essais/faux_modele.py:/faux_modele.py:ro"]
